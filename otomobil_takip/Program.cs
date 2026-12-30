@@ -1,22 +1,37 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using System.Windows.Forms;
+using otomobil_takip.Forms;
 
 namespace otomobil_takip
 {
     internal static class Program
     {
-        /// <summary>
-        /// Uygulamanın ana girdi noktası.
-        /// </summary>
         [STAThread]
         static void Main()
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Form1());
+
+            while (true)
+            {
+                using (LoginForm loginForm = new LoginForm())
+                {
+                    DialogResult sonuc = loginForm.ShowDialog();
+                    if (sonuc != DialogResult.OK || loginForm.GirisYapanKullanici == null)
+                    {
+                        break;
+                    }
+
+                    using (MainForm mainForm = new MainForm(loginForm.GirisYapanKullanici))
+                    {
+                        Application.Run(mainForm);
+                        if (!mainForm.CikisYapildi)
+                        {
+                            break;
+                        }
+                    }
+                }
+            }
         }
     }
 }
